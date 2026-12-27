@@ -1,5 +1,7 @@
 # DEV-013 – Releasekandidat 0.5.3-rc.1
 
+**Historisk plan (före publicering av 0.6.0):** Se `docs/github-release.md` och `docs/migration-1.7.1.md` för den aktuella kandidatversionen.
+
 **Status:** kandidatbyggning och verifiering i GitHub CI. Detta dokument är inte ett protokoll över godkänd värdacceptans eller en publicerad GitHub Release.
 
 ## Omfattning

@@ -4,14 +4,14 @@ from pathlib import Path
 import yaml
 root=Path(__file__).resolve().parents[1]; dist=root/'dist'
 cfg=yaml.safe_load((root/'gpt-project.yaml').read_text()); m=json.loads((dist/'DELIVERY-MANIFEST.json').read_text()); version=m['version']; pid=cfg['project']['id']
-expected={f'{pid}-{name}-{version}.zip' for name in ('project','chat','claude-project','claude-skills','opencode','plugin','engine')}
+expected={f'{pid}-{name}-{version}.zip' for name in ('project','chat','claude-project','claude-skills','claude-plugin','opencode','plugin','engine')}
 assert {p.name for p in dist.glob('*.zip')}==expected
 assert {a['file'] for a in m['artifacts']}==expected|{'SHA256SUMS.txt'}
 # DEV-013: prevent releasing mismatched, empty, or unreproducibly versioned packages.
 assert m['version']==version
-assert len(m['artifacts'])==8 and len({a['file'] for a in m['artifacts']})==8
+assert len(m['artifacts'])==9 and len({a['file'] for a in m['artifacts']})==9
 assert all(a['size']>100 for a in m['artifacts'])
-for target in ('chat','claude-project','claude-skills','opencode','plugin'):
+for target in ('chat','claude-project','claude-skills','claude-plugin','opencode','plugin'):
  with zipfile.ZipFile(dist/f'{pid}-{target}-{version}.zip') as z:
   names=z.namelist()
   versions=[name for name in names if name=='VERSION' or name.endswith('/VERSION')]
@@ -35,10 +35,10 @@ with tempfile.TemporaryDirectory() as d:
  for name, digest in manifest['files'].items():
   assert hashlib.sha256((p/name).read_bytes()).hexdigest()==digest
  subprocess.run([sys.executable,str(p/cfg['engine']['selftest'])],check=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
-print('PASS: seven canonical archives, manifest, SHA256, project workflows and extracted engine self-test')
+print('PASS: eight canonical archives, manifest, SHA256, project workflows and extracted engine self-test')
 
 # DEV-010: every generated instruction projection must retain the core gate.
-for target in ('chat','claude-project','claude-skills','opencode','plugin'):
+for target in ('chat','claude-project','claude-skills','claude-plugin','opencode','plugin'):
  with zipfile.ZipFile(dist/f'{pid}-{target}-{version}.zip') as z:
   names=[n for n in z.namelist() if n.endswith(('/SKILL.md','/instructions.md')) or n=='AGENTS.md']
   assert names, target
@@ -57,15 +57,15 @@ for target in ('chat','claude-project','claude-skills','opencode','plugin'):
    assert 'releases/download/vVERSION/' in instruction, (target,name)
    if target=='plugin' and not (version.endswith('-ci') or version.startswith('0.0.0-')):
     assert f"https://github.com/{cfg['engine']['release_repository']}/releases/download/v{version}/{pid}-engine-{version}.zip" in instruction
-print('PASS: DEV-010 canonical preflight across five runtime distributions')
+print('PASS: DEV-010 canonical preflight across six runtime distributions')
 
 # DEV-011: one activation point, explicit routing and byte-identical workflow references.
 workflow_names=('presentation-design.md','powerpoint-creation.md','presentation-review.md')
-for target in ('chat','claude-project','claude-skills','opencode','plugin'):
+for target in ('chat','claude-project','claude-skills','claude-plugin','opencode','plugin'):
  with zipfile.ZipFile(dist/f'{pid}-{target}-{version}.zip') as z:
   names=z.namelist()
   skills=[n for n in names if n.endswith('/SKILL.md')]
-  if target in ('claude-skills','opencode','plugin'):
+  if target in ('claude-skills','claude-plugin','opencode','plugin'):
    assert len(skills)==1 and skills[0].endswith('/it-presentation-creator/SKILL.md'), (target,skills)
   instructions=[n for n in names if n.endswith('/instructions.md') or n=='AGENTS.md' or n in skills]
   merged='\n'.join(z.read(n).decode('utf-8') for n in instructions)
@@ -78,10 +78,10 @@ for target in ('chat','claude-project','claude-skills','opencode','plugin'):
    assert matches, (target,workflow)
    expected_bytes=(root/'knowledge'/'workflows'/workflow).read_bytes()
    assert all(z.read(n)==expected_bytes for n in matches), (target,workflow)
-print('PASS: one Skill and workflow parity across five runtime distributions')
+print('PASS: one Skill and workflow parity across six runtime distributions')
 
 # DEV-012A: both icon resources must survive every runtime and Engine projection.
-for target in ('chat','claude-project','claude-skills','opencode','plugin','engine'):
+for target in ('chat','claude-project','claude-skills','claude-plugin','opencode','plugin','engine'):
  with zipfile.ZipFile(dist/f'{pid}-{target}-{version}.zip') as z:
   for filename in ('technical-icon-register.yaml','professional-icons.yaml'):
    matches=[n for n in z.namelist() if n.endswith('/'+filename)]
@@ -93,7 +93,7 @@ print('PASS: technical icon resources across runtimes and Engine')
 for name in expected:
  with zipfile.ZipFile(dist/name) as z:
   assert not any(n.endswith(('/outline-icons.yaml','/library.yaml')) for n in z.namelist()), name
-  if '-engine-' not in name and '-project-' not in name:
+  if name not in {f'{pid}-engine-{version}.zip', f'{pid}-project-{version}.zip'}:
    matches=[n for n in z.namelist() if n.endswith('/visual-selection-guide.md')]
    assert matches, name
    assert all(z.read(n)==(root/'knowledge/figures/visual-selection-guide.md').read_bytes() for n in matches), name

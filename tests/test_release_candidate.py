@@ -15,7 +15,7 @@ from verify_release_candidate import verify
 
 VERSION='0.5.3-rc.1'
 PID='it-presentation-creator'
-TARGETS=('project','chat','claude-project','claude-skills','opencode','plugin','engine')
+TARGETS=('project','chat','claude-project','claude-skills','claude-plugin','opencode','plugin','engine')
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -63,7 +63,7 @@ def fixture_candidate(tmp_path,icon_override=None):
                                                             'artifacts':rows}))
     return tmp_path
 
-def test_candidate_gate_accepts_one_consistent_engine_and_five_runtimes(tmp_path):
+def test_candidate_gate_accepts_one_consistent_engine_and_six_runtimes(tmp_path):
     root=fixture_candidate(tmp_path)
     result=verify(root,VERSION)
     schema=json.loads((ROOT/'schemas/release-candidate.schema.json').read_text())
@@ -73,8 +73,8 @@ def test_candidate_gate_accepts_one_consistent_engine_and_five_runtimes(tmp_path
     assert result['technical_status']=='pass'
     assert result['host_acceptance']=='not_run'
     assert result['visual_acceptance']=='not_verified_in_powerpoint'
-    assert len(result['artifacts'])==7
-    assert len(result['runtime_parity'])==5
+    assert len(result['artifacts'])==8
+    assert len(result['runtime_parity'])==6
     assert result['engine']['version']==VERSION
     assert result['engine']['file_count']==2
     assert all(len(x['sha256'])==64 for x in result['artifacts'])
@@ -100,8 +100,9 @@ def test_candidate_gate_rejects_tampered_checksum_list(tmp_path):
     with pytest.raises(ValueError,match='Malformed|Checksum-list integrity'):
         verify(root,VERSION)
 
-def test_candidate_gate_rejects_runtime_icon_drift(tmp_path):
-    root=fixture_candidate(tmp_path,icon_override='opencode')
+@pytest.mark.parametrize('runtime', ['opencode', 'claude-plugin'])
+def test_candidate_gate_rejects_runtime_icon_drift(tmp_path, runtime):
+    root=fixture_candidate(tmp_path,icon_override=runtime)
     with pytest.raises(ValueError,match='Professional icons differ'):
         verify(root,VERSION)
 
@@ -129,4 +130,11 @@ def test_candidate_gate_rejects_wrong_engine_identity(tmp_path):
     delivery['artifacts'][-1]['size']=checks.stat().st_size
     manifest_path.write_text(json.dumps(delivery))
     with pytest.raises(ValueError,match='Wrong Engine version or identity'):
+        verify(root,VERSION)
+
+
+def test_candidate_gate_requires_claude_plugin(tmp_path):
+    root=fixture_candidate(tmp_path)
+    (root/'dist'/f'{PID}-claude-plugin-{VERSION}.zip').unlink()
+    with pytest.raises(ValueError,match='Unexpected archive set'):
         verify(root,VERSION)

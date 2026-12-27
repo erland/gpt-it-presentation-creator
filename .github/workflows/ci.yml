@@ -34,7 +34,7 @@ jobs:
       - name: Hygiene and source validation
         run: |
           python scripts/project_hygiene.py --project-root .
-          python scripts/validate_generated_delivery.py --project-root .
+          python scripts/validate_generated_delivery.py --project-root . --require-current-targets
       - name: PowerPoint engine self-test
         run: python scripts/itpc/selftest.py
       - name: Render DEV-012D architecture references
@@ -44,7 +44,7 @@ jobs:
       - name: Render DEV-012F anchored connections
         run: python scripts/itpc/quality.py examples/anchored-connections.yaml build/anchored-review
       - name: Build distributions
-        run: python scripts/build_distributions.py --project-root . --version 0.0.0-ci --targets project,chat,claude_project,claude_skills,opencode,plugin
+        run: python scripts/build_distributions.py --project-root . --version 0.0.0-ci --targets project,chat,claude_project,claude_skills,claude_plugin,opencode,plugin
       - name: Validate distributions
         run: |
           python scripts/validate_distributions.py --project-root .
@@ -54,18 +54,18 @@ jobs:
           name: distributions
           path: dist/
           if-no-files-found: error
-      - name: Build DEV-013 candidate 0.5.3-rc.1
+      - name: Build migration candidate 0.6.1
         run: |
           rm -rf dist
-          python scripts/build_distributions.py --project-root . --version 0.5.3-rc.1 --targets project,chat,claude_project,claude_skills,opencode,plugin
-      - name: Verify DEV-013 candidate archive integrity and version
+          python scripts/build_distributions.py --project-root . --version 0.6.1 --targets project,chat,claude_project,claude_skills,claude_plugin,opencode,plugin
+      - name: Verify migration candidate archive integrity and version
         run: |
           python scripts/validate_distributions.py --project-root .
           python scripts/check_release_assets.py
-          python scripts/verify_release_candidate.py --project-root . --version 0.5.3-rc.1 --output build/release-candidate/verification.json
+          python scripts/verify_release_candidate.py --project-root . --version 0.6.1 --output build/release-candidate/verification.json
       - uses: actions/upload-artifact@v4
         with:
-          name: release-candidate-0.5.3-rc.1
+          name: release-candidate-0.6.1
           path: |
             dist/*.zip
             dist/SHA256SUMS.txt
