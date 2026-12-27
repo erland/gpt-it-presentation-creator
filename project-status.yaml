@@ -29,13 +29,14 @@ state:
   blocking_issues: []
   warnings:
   - Funktionella värdtester återstår
-  - 'Guided-profil: Builderns stateful-validator är inte tillämplig (kräver explicit
-    projekt-state-machine).'
-  - 0.5.2 distribuerad enligt bifogat paket; DEV-010 värdtest och DEV-011 verifiering återstår.
+  - 'Guided-profil: stateful-validator ej tillämplig'
+  - 0.6.0 är publicerad; 0.6.1 är migrerad kandidat. GitHub CI och DEV-014 värdacceptans
+    återstår.
 next_step:
   recommended: 13
-  title: DEV-013 – Förbered och verifiera releasekandidat 0.5.3-rc.1
-  reason: DEV-012F är mergad och tekniskt verifierad. DEV-013 CI ska verifiera alla kandidatpaket före beslut om taggad prerelease; stabil release kräver praktisk värdacceptans.
+  title: Verifiera CI för migrerad 0.6.1-kandidat
+  reason: GPT Byggaren 1.7.1 och sex runtime-mål; kör GitHub CI och därefter DEV-014
+    värdacceptans.
 resume:
   supported: true
   required_files:

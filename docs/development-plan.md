@@ -43,3 +43,5 @@ DEV-009B: GitHub CI och manuell taggbaserad release, lokalt verifierade.
 **DEV-014 – Praktisk värdacceptans (planerat):** genomför installations-, Engine-preflight- och PowerPoint-tester enligt `docs/release-tests.md`; dokumentera testresultat och åtgärda identifierade fel i en ny kandidat.
 
 **DEV-015 – Stabil release (villkorad):** först efter oberoende dokumenterad användaracceptans och godkända tekniska grindar. Ingen implicit publicering av 1.0.0.
+
+**Migration till GPT Byggaren 1.7.1 (0.6.1):** bevara en Skill, domänbeteende och PowerPoint-Engine; lägg till Claude Plugin, uppdatera CI och releasegrindarna från fem till sex runtimes och verifiera åtta ZIP. Se `docs/migration-1.7.1.md`. DEV-014/015 kvarstår som faktisk värd- och användaracceptans.

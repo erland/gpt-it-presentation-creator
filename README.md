@@ -1,5 +1,5 @@
 # IT Presentation Creator
-Föreslagen releasekandidat 0.5.3-rc.1 (DEV-013) – ännu ej publicerad eller stabil; värdacceptans återstår. GitHub-baserad utveckling. Läs PROJECT.md, STATUS.md och docs/development-plan.md. Fem runtimepaket byggs från canonical/. Egen PPTX-motor ingår som separat Engine-paket. Alternativ filgenerering kräver uttryckligt godkännande enligt DEV-010.
+Senast publicerad version: 0.6.0. Föreslagen migrerad version: 0.6.1 (ej publicerad); värdacceptans återstår. GitHub-baserad utveckling. Läs PROJECT.md, STATUS.md och docs/development-plan.md. Sex runtimepaket byggs från canonical/. Egen PPTX-motor ingår som separat Engine-paket. Alternativ filgenerering kräver uttryckligt godkännande enligt DEV-010.
 
 ## Designsystem 0.2.0
 Se knowledge/design/ och examples/design-styles.pptx. Exempelgeneratorn är utvecklingsverktyg, inte runtimeverktyg. Kör python tests/test_design.py med python-pptx och PyYAML.
@@ -38,4 +38,4 @@ Använd `from_id` och `to_id` på linjer för att koppla dem till unika objekt-I
 
 ### DEV-013: kandidatverifiering
 
-GitHub CI bygger `0.5.3-rc.1` som **testartefakt** och verifierar alla sju ZIP-paket, SHA256, fem runtimeversioner och separat Engine. Se `docs/dev-013-release-candidate.md` för releaseprocedur och återstående värdtester. `scripts/verify_release_candidate.py` tillämpar motsvarande kontroll vid den taggade releasen.
+GitHub CI bygger `0.6.1` som **testartefakt** och verifierar åtta ZIP-paket (sex runtimepaket, projekt och separat Engine), SHA256 och versions-/ikonparitet. Se `docs/github-release.md` för aktuell releaseprocedur och `docs/migration-1.7.1.md` för migrationen. `scripts/verify_release_candidate.py` tillämpar motsvarande kontroll vid den taggade releasen.

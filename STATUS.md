@@ -16,3 +16,6 @@ DEV-012E: tre mer komplexa redigerbara kompositioner med varierade layouter har 
 DEV-012F (på PR): ny generell bakgrundsmedveten kontrastanalys utan specialundantag, ordmedveten textpassningsanalys och minst 14 punkter vid textstorleksförslag, ID-förankrade relationslinjer och nya negativa regressionstester. Slutlig CI och PowerPoint-värdacceptans återstår.
 
 DEV-013 (PR under arbete): Efter mergad DEV-012F förbereds releasekandidat `0.5.3-rc.1`. CI ska bygga sju ZIP, verifiera version, Engine-identitet, ikonparitet, SHA256 och faktiska referensrenderingar. Ingen tagg, publicerad prerelease eller stabil release skapas av PR-arbetet. DEV-010/011-värdtester och praktisk PowerPoint-acceptans återstår.
+
+## Migration – 0.6.1
+GitHub visar att `v0.6.0` publicerats från samma commit som DEV-013. Ovanstående status är historisk. Migrationen till GPT Byggaren 1.7.1 förbereder `0.6.1` med sex runtimepaket och separat Engine. CI och praktisk värdacceptans krävs fortsatt. Se `docs/migration-1.7.1.md`.

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-TARGETS=('project','chat','claude-project','claude-skills','opencode','plugin','engine')
+TARGETS=('project','chat','claude-project','claude-skills','claude-plugin','opencode','plugin','engine')
 RUNTIMES=TARGETS[1:-1]
 VERSION=re.compile(r'^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$')
 SHA256=re.compile(r'^[0-9a-f]{64}$')
@@ -32,7 +32,7 @@ def verify(root: Path, version: str) -> dict:
         raise ValueError(f'Unexpected archive set: missing={sorted(expected-actual)}, extra={sorted(actual-expected)}')
     listed={record['file']:record for record in manifest['artifacts']}
     if set(listed) != expected|{'SHA256SUMS.txt'}:
-        raise ValueError('Delivery manifest artifact list differs from canonical seven archives')
+        raise ValueError('Delivery manifest artifact list differs from canonical eight archives')
     checksum_lines=(dist/'SHA256SUMS.txt').read_text().splitlines()
     checksums={}
     for line in checksum_lines:
@@ -87,7 +87,7 @@ def verify(root: Path, version: str) -> dict:
             else:
                 version_entries=[name for name in names if name=='VERSION' or name.endswith('/VERSION')]
                 manifest_entries=[name for name in names if name=='MANIFEST.json' or name.endswith('/MANIFEST.json')]
-                if '-project-' not in filename:
+                if filename != f'{pid}-project-{version}.zip':
                     if not version_entries or not manifest_entries:
                         raise ValueError(f'Runtime VERSION/MANIFEST missing: {filename}')
                     if any(z.read(x).decode().strip()!=version for x in version_entries):
@@ -125,7 +125,7 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(payload,encoding='utf-8')
-    print(f'PASS: candidate {args.version}; seven ZIPs, SHA256, Engine identity and five-runtime icon parity')
+    print(f'PASS: candidate {args.version}; eight ZIPs, SHA256, Engine identity and six-runtime icon parity')
 
 
 if __name__=='__main__':
